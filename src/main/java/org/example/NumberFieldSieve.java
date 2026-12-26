@@ -64,29 +64,24 @@ public class NumberFieldSieve {
             }
         }
 
-        if (!rows.isEmpty() && !columns.isEmpty() && !exponentRows.isEmpty()) {
-            List<List<Integer>> linearDependentRows = getLinearDependentIndices(rows, exponentRows);
-            List<List<Integer>> linearDependentColumns = getLinearDependentIndices(columns, exponentRows);
+        List<List<Integer>> linearDependentRows = getLinearDependentIndices(rows, exponentRows);
+        List<List<Integer>> linearDependentColumns = getLinearDependentIndices(columns, exponentRows);
+        for (int i = 0; i < linearDependentRows.size(); i++) {
+            int baseProduct = 1;
+            int sieveProduct = 1;
 
-            for (int i = 0; i < linearDependentRows.size(); i++) {
-                int baseProduct = 1;
-                int sieveProduct = 1;
-
-                List<Integer> linearDependentRow = linearDependentRows.get(i);
-                List<Integer> linearDependentColumn = linearDependentColumns.get(i);
-
-                for (int j = 0; j < linearDependentRow.size(); j++) {
-                    int row = linearDependentRow.get(j);
-                    int column = linearDependentColumn.get(j);
-                    baseProduct *= row - column * sieveBase;
-                    sieveProduct *= getDiscriminant(row, column, sieveBase, number);
-                }
-
-                if (Math.sqrt(sieveProduct) == Math.floor(Math.sqrt(sieveProduct))) {
-                    int greatestCommonDivisor = getGreatestCommonDivisor(Math.abs(baseProduct - sieveProduct), number);
-                    if (greatestCommonDivisor != 1 && greatestCommonDivisor != number) {
-                        return greatestCommonDivisor;
-                    }
+            List<Integer> linearDependentRow = linearDependentRows.get(i);
+            List<Integer> linearDependentColumn = linearDependentColumns.get(i);
+            for (int j = 0; j < linearDependentRow.size(); j++) {
+                int row = linearDependentRow.get(j);
+                int column = linearDependentColumn.get(j);
+                baseProduct *= row - column * sieveBase;
+                sieveProduct *= getDiscriminant(row, column, sieveBase, number);
+            }
+            if (Math.sqrt(sieveProduct) == Math.floor(Math.sqrt(sieveProduct))) {
+                int greatestCommonDivisor = getGreatestCommonDivisor(Math.abs(baseProduct - sieveProduct), number);
+                if (greatestCommonDivisor != 1 && greatestCommonDivisor != number) {
+                    return greatestCommonDivisor;
                 }
             }
         }
