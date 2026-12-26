@@ -11,8 +11,6 @@ public class NumberFieldSieve {
         NumberFieldSieve numberFieldSieve = new NumberFieldSieve();
         System.out.println(numberFieldSieve.factorize(126));
         System.out.println(numberFieldSieve.factorize(2147483646));
-
-
     }
 
     public int mod(int number, int mod) {
@@ -67,44 +65,40 @@ public class NumberFieldSieve {
         }
 
         if (!rows.isEmpty() && !columns.isEmpty() && !exponentRows.isEmpty()) {
-            Iterator<List<Integer>> linearDependentRows = getLinearDependentIndices(rows, exponentRows).iterator();
-            Iterator<List<Integer>> linearDependentColumns = getLinearDependentIndices(columns, exponentRows).iterator();
+            List<List<Integer>> linearDependentRows = getLinearDependentIndices(rows, exponentRows);
+            List<List<Integer>> linearDependentColumns = getLinearDependentIndices(columns, exponentRows);
 
-            while (linearDependentRows.hasNext() && linearDependentColumns.hasNext()) {
+            for (int i = 0; i < linearDependentRows.size(); i++) {
                 int baseProduct = 1;
                 int sieveProduct = 1;
 
-                Iterator<Integer> linearDependentRow = linearDependentRows.next().iterator();
-                Iterator<Integer> linearDependentColumn = linearDependentColumns.next().iterator();
-                if (linearDependentRow.hasNext() &&  linearDependentColumn.hasNext()) {
-
-                    while (linearDependentRow.hasNext() && linearDependentColumn.hasNext()) {
-                        int row = linearDependentRow.next();
-                        int column = linearDependentColumn.next();
-                        baseProduct *= row - column * sieveBase;
-                        sieveProduct *= getDiscriminant(row , column, sieveBase, number);
-                    }
-
-                    if (Math.sqrt(sieveProduct) == Math.floor(Math.sqrt(sieveProduct))) {
-                        int gcd = gcd(Math.abs(baseProduct - sieveProduct), number);
-                        if (gcd != 1 && gcd != number) {
-                            return gcd;
-                        }
-                    }
+                List<Integer> linearDependentRow = linearDependentRows.get(i);
+                List<Integer> linearDependentColumn = linearDependentColumns.get(i);
+                for (int j = 0; i < linearDependentRow.size(); j++) {
+                    int row = linearDependentRow.get(j);
+                    int column = linearDependentColumn.get(j);
+                    baseProduct *= row - column * sieveBase;
+                    sieveProduct *= getDiscriminant(row, column, sieveBase, number);
                 }
 
+                if (Math.sqrt(sieveProduct) == Math.floor(Math.sqrt(sieveProduct))) {
+                    int greatestCommonDivisor = getGreatestCommonDivisor(Math.abs(baseProduct - sieveProduct), number);
+                    if (greatestCommonDivisor != 1 && greatestCommonDivisor != number) {
+                        return greatestCommonDivisor;
+                    }
+                }
             }
         }
 
         throw new RuntimeException(number + " can't be factorized");
     }
 
-    public int gcd(int dividend, int divisor) {
+    public int getGreatestCommonDivisor(int dividend, int divisor) {
         if (divisor == 0) {
             return dividend;
         }
 
-        return gcd(divisor, dividend % divisor);
+        return getGreatestCommonDivisor(divisor, dividend % divisor);
     }
 
     public List<List<Integer>> getLinearDependentIndices(List<Integer> indices, List<List<Integer>> exponents) {
