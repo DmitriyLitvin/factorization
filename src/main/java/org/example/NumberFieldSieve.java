@@ -74,7 +74,8 @@ public class NumberFieldSieve {
 
                 List<Integer> linearDependentRow = linearDependentRows.get(i);
                 List<Integer> linearDependentColumn = linearDependentColumns.get(i);
-                for (int j = 0; i < linearDependentRow.size(); j++) {
+
+                for (int j = 0; j < linearDependentRow.size(); j++) {
                     int row = linearDependentRow.get(j);
                     int column = linearDependentColumn.get(j);
                     baseProduct *= row - column * sieveBase;
