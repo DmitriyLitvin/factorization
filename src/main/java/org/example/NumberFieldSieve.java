@@ -42,8 +42,7 @@ public class NumberFieldSieve {
             }
         }
 
-        List<Integer> rows = new LinkedList<>();
-        List<Integer> columns = new LinkedList<>();
+        List<Pair> indexes = new LinkedList<>();
         List<List<Integer>> exponentRows = new LinkedList<>();
         for (int i = 0; i < 2 * smoothNumbers.size(); i++) {
             for (int j = i * sieveBase - 50; j < i * sieveBase + 50; j++) {
@@ -58,23 +57,19 @@ public class NumberFieldSieve {
                         exponentRow.add(exponent % 2);
                     }
                     exponentRows.add(exponentRow);
-                    rows.add(j);
-                    columns.add(i);
+                    indexes.add(new  Pair(j, i));
                 }
             }
         }
 
-        List<List<Integer>> linearDependentRows = getLinearDependentIndices(rows, exponentRows);
-        List<List<Integer>> linearDependentColumns = getLinearDependentIndices(columns, exponentRows);
-        for (int i = 0; i < linearDependentRows.size(); i++) {
+        List<List<Pair>> linearDependentRows = getLinearDependentIndices(indexes, exponentRows);
+        for (List<Pair> dependentRow : linearDependentRows) {
             int baseProduct = 1;
             int sieveProduct = 1;
 
-            List<Integer> linearDependentRow = linearDependentRows.get(i);
-            List<Integer> linearDependentColumn = linearDependentColumns.get(i);
-            for (int j = 0; j < linearDependentRow.size(); j++) {
-                int row = linearDependentRow.get(j);
-                int column = linearDependentColumn.get(j);
+            for (Pair pair : dependentRow) {
+                int row = pair.first();
+                int column = pair.second();
                 baseProduct *= row - column * sieveBase;
                 sieveProduct *= getDiscriminant(row, column, sieveBase, number);
             }
@@ -97,8 +92,8 @@ public class NumberFieldSieve {
         return getGreatestCommonDivisor(divisor, dividend % divisor);
     }
 
-    public List<List<Integer>> getLinearDependentIndices(List<Integer> indices, List<List<Integer>> exponents) {
-        List<List<Integer>> dependentRowIndices = new ArrayList<>();
+    public List<List<Pair>> getLinearDependentIndices(List<Pair> indices, List<List<Integer>> exponents) {
+        List<List<Pair>> dependentRowIndices = new ArrayList<>();
         int rowSize = exponents.size();
         int row = 0;
         while (row < rowSize) {
@@ -133,7 +128,7 @@ public class NumberFieldSieve {
             }
         }
 
-        List<List<Integer>> zeroExponentRows = new ArrayList<>();
+        List<List<Pair>> zeroExponentRows = new ArrayList<>();
         for (int i = 0; i < exponents.size(); i++) {
             boolean isLinearDependent = true;
             for (Integer exponent : exponents.get(i)) {
