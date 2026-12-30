@@ -64,12 +64,12 @@ public class NumberFieldSieve {
             }
         }
 
-        List<List<Integer>> linearDependentIndeces = getLinearDependentIndices(exponentRows);
-        for (List<Integer> indeces : linearDependentIndeces) {
+        List<List<Integer>> linearDependentIndexes = getLinearDependentIndexes(exponentRows);
+        for (List<Integer> indexes : linearDependentIndexes) {
             int baseProduct = 1;
             int sieveProduct = 1;
 
-            for (int index : indeces) {
+            for (int index : indexes) {
                 int row = rows.get(index);
                 int column = columns.get(index);
                 baseProduct *= row - column * sieveBase;
@@ -95,7 +95,7 @@ public class NumberFieldSieve {
         return getGreatestCommonDivisor(divisor, dividend % divisor);
     }
 
-    public List<List<Integer>> getLinearDependentIndices(List<List<Integer>> exponents) {
+    public List<List<Integer>> getLinearDependentIndexes(List<List<Integer>> exponents) {
         List<List<Integer>> dependentRowIndices = new ArrayList<>();
         int rowSize = exponents.size();
         int row = 0;
