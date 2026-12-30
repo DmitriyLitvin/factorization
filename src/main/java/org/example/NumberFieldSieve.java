@@ -42,7 +42,8 @@ public class NumberFieldSieve {
             }
         }
 
-        List<Pair> indexes = new LinkedList<>();
+        List<Integer> rows = new LinkedList<>();
+        List<Integer> columns = new LinkedList<>();
         List<List<Integer>> exponentRows = new LinkedList<>();
         for (int i = 0; i < 2 * smoothNumbers.size(); i++) {
             for (int j = i * sieveBase - 50; j < i * sieveBase + 50; j++) {
@@ -57,22 +58,24 @@ public class NumberFieldSieve {
                         exponentRow.add(exponent % 2);
                     }
                     exponentRows.add(exponentRow);
-                    indexes.add(new  Pair(j, i));
+                    rows.add(j);
+                    columns.add(i);
                 }
             }
         }
 
-        List<List<Pair>> linearDependentRows = getLinearDependentIndices(indexes, exponentRows);
-        for (List<Pair> dependentRow : linearDependentRows) {
+        List<List<Integer>> linearDependentIndeces = getLinearDependentIndices(exponentRows);
+        for (List<Integer> indeces : linearDependentIndeces) {
             int baseProduct = 1;
             int sieveProduct = 1;
 
-            for (Pair pair : dependentRow) {
-                int row = pair.first();
-                int column = pair.second();
+            for (int index : indeces) {
+                int row = rows.get(index);
+                int column = columns.get(index);
                 baseProduct *= row - column * sieveBase;
                 sieveProduct *= getDiscriminant(row, column, sieveBase, number);
             }
+
             if (Math.sqrt(sieveProduct) == Math.floor(Math.sqrt(sieveProduct))) {
                 int greatestCommonDivisor = getGreatestCommonDivisor(Math.abs(baseProduct - sieveProduct), number);
                 if (greatestCommonDivisor != 1 && greatestCommonDivisor != number) {
@@ -92,12 +95,12 @@ public class NumberFieldSieve {
         return getGreatestCommonDivisor(divisor, dividend % divisor);
     }
 
-    public List<List<Pair>> getLinearDependentIndices(List<Pair> indices, List<List<Integer>> exponents) {
-        List<List<Pair>> dependentRowIndices = new ArrayList<>();
+    public List<List<Integer>> getLinearDependentIndices(List<List<Integer>> exponents) {
+        List<List<Integer>> dependentRowIndices = new ArrayList<>();
         int rowSize = exponents.size();
         int row = 0;
         while (row < rowSize) {
-            dependentRowIndices.add(new ArrayList<>(List.of(indices.get(row))));
+            dependentRowIndices.add(new ArrayList<>(List.of(row)));
             row++;
         }
 
@@ -113,7 +116,6 @@ public class NumberFieldSieve {
                 if (mainElement != 0) {
                     exchangeRows(exponents, i, l - 1);
                     exchangeRows(dependentRowIndices, i, l - 1);
-                    exchange(indices, i, l - 1);
                 }
             }
             if (mainElement != 0) {
@@ -122,13 +124,12 @@ public class NumberFieldSieve {
                         for (int k = 0; k < columnSize; k++) {
                             exponents.get(j).set(k, mod(exponents.get(j).get(k) - exponents.get(i).get(k), 2));
                         }
-                        dependentRowIndices.get(j).add(indices.get(i));
                     }
                 }
             }
         }
 
-        List<List<Pair>> zeroExponentRows = new ArrayList<>();
+        List<List<Integer>> zeroExponentRows = new ArrayList<>();
         for (int i = 0; i < exponents.size(); i++) {
             boolean isLinearDependent = true;
             for (Integer exponent : exponents.get(i)) {
@@ -151,13 +152,6 @@ public class NumberFieldSieve {
         matrix.set(i, matrix.get(j));
         matrix.set(j, row);
 
-    }
-
-    public <T> void exchange(List<T> row, int i, int j) {
-        if (i == j) return;
-        T e = row.get(i);
-        row.set(i, row.get(j));
-        row.set(j, e);
     }
 
     public boolean isFactorized(int number, List<Integer> smoothNumbers) {
